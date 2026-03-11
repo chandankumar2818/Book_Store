@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folio — Online Bookstore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --night: #0a0c14;
+  --deep: #0f1220;
+  --navy: #141829;
+  --card: #181d2e;
+  --gold: #c9a84c;
+  --gold-light: #e2c270;
+  --gold-dim: rgba(201,168,76,0.18);
+  --cream: #f0e6d0;
+  --muted: #7a7f96;
+  --border: rgba(201,168,76,0.2);
+  --border-dim: rgba(255,255,255,0.06);
+  --white: #f8f4ec;
+}
+
+html{scroll-behavior:smooth;}
+body{
+  background:var(--night);
+  color:var(--cream);
+  font-family:'EB Garamond',serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* NOISE TEXTURE OVERLAY */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:0.4;
+}
+
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,12,20,0.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:72px;
+}
+.logo{
+  font-family:'Cinzel',serif;
+  font-size:1.5rem;
+  font-weight:600;
+  letter-spacing:0.25em;
+  color:var(--gold);
+  text-decoration:none;
+  text-transform:uppercase;
+}
+.logo span{color:var(--cream);font-weight:400;}
+.header-right{
+  display:flex;align-items:center;gap:2rem;
+}
+.nav-tag{
+  font-family:'EB Garamond',serif;
+  font-size:0.85rem;
+  color:var(--muted);
+  font-style:italic;
+  letter-spacing:0.05em;
+}
+.cart-btn{
+  display:flex;align-items:center;gap:0.5rem;
+  background:var(--gold-dim);
+  border:1px solid var(--border);
+  color:var(--gold-light);
+  padding:0.45rem 1.1rem;
+  font-family:'Cinzel',serif;
+  font-size:0.7rem;
+  letter-spacing:0.15em;
+  cursor:pointer;
+  transition:background 0.2s,border-color 0.2s;
+}
+.cart-btn:hover{background:rgba(201,168,76,0.28);border-color:var(--gold);}
+
+/* HERO */
+.hero{
+  position:relative;
+  padding:6rem 3rem 5rem;
+  overflow:hidden;
+  border-bottom:1px solid var(--border-dim);
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 60% 0%, rgba(201,168,76,0.07) 0%, transparent 70%),
+             radial-gradient(ellipse 50% 80% at 0% 100%, rgba(20,24,41,0.9) 0%, transparent 60%);
+  pointer-events:none;
+}
+.hero-lines{
+  position:absolute;right:0;top:0;bottom:0;width:45%;
+  background:repeating-linear-gradient(
+    90deg,
+    transparent,transparent 59px,
+    rgba(201,168,76,0.04) 60px
+  );
+  pointer-events:none;
+}
+.hero-content{position:relative;z-index:1;max-width:600px;}
+.hero-eyebrow{
+  font-family:'Cinzel',serif;
+  font-size:0.65rem;
+  letter-spacing:0.35em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:1.2rem;
+  opacity:0;animation:fadeUp 0.7s ease 0.1s forwards;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3rem,5vw,5rem);
+  font-weight:300;
+  line-height:1.05;
+  letter-spacing:-0.01em;
+  color:var(--white);
+  margin-bottom:1.2rem;
+  opacity:0;animation:fadeUp 0.7s ease 0.25s forwards;
+}
+.hero-title em{font-style:italic;color:var(--gold-light);}
+.hero-sub{
+  font-size:1.1rem;
+  color:var(--muted);
+  line-height:1.8;
+  font-style:italic;
+  margin-bottom:2.5rem;
+  opacity:0;animation:fadeUp 0.7s ease 0.4s forwards;
+}
+.hero-stats{
+  display:flex;gap:3rem;
+  opacity:0;animation:fadeUp 0.7s ease 0.55s forwards;
+}
+.hero-stat .num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem;
+  font-weight:600;
+  color:var(--gold);
+  line-height:1;
+}
+.hero-stat .lbl{
+  font-size:0.75rem;
+  color:var(--muted);
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  font-family:'Cinzel',serif;
+  margin-top:0.2rem;
+}
+
+/* SEARCH BAR */
+.search-section{
+  padding:2.5rem 3rem;
+  background:var(--deep);
+  border-bottom:1px solid var(--border-dim);
+  position:sticky;top:72px;z-index:90;
+}
+.search-wrap{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;
+}
+.search-box{
+  flex:1;min-width:260px;
+  position:relative;
+}
+.search-icon{
+  position:absolute;left:1.2rem;top:50%;transform:translateY(-50%);
+  color:var(--gold);font-size:1rem;pointer-events:none;
+}
+#searchInput{
+  width:100%;
+  background:var(--card);
+  border:1px solid var(--border);
+  color:var(--cream);
+  padding:0.85rem 1rem 0.85rem 3rem;
+  font-family:'EB Garamond',serif;
+  font-size:1rem;
+  outline:none;
+  transition:border-color 0.2s,background 0.2s;
+  letter-spacing:0.03em;
+}
+#searchInput:focus{border-color:var(--gold);background:rgba(24,29,46,0.9);}
+#searchInput::placeholder{color:var(--muted);font-style:italic;}
+.filter-pills{
+  display:flex;gap:0.5rem;flex-wrap:wrap;
+}
+.pill{
+  background:transparent;
+  border:1px solid var(--border-dim);
+  color:var(--muted);
+  padding:0.45rem 1rem;
+  font-family:'Cinzel',serif;
+  font-size:0.65rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.pill:hover,.pill.active{
+  background:var(--gold-dim);
+  border-color:var(--gold);
+  color:var(--gold-light);
+}
+.results-count{
+  font-family:'Cinzel',serif;
+  font-size:0.65rem;
+  letter-spacing:0.15em;
+  color:var(--muted);
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.results-count span{color:var(--gold);}
+
+/* MAIN */
+main{
+  max-width:1200px;margin:0 auto;
+  padding:3rem 3rem 5rem;
+}
+
+/* SECTION HEADER */
+.section-header{
+  display:flex;align-items:baseline;justify-content:space-between;
+  margin-bottom:2.5rem;
+  border-bottom:1px solid var(--border-dim);
+  padding-bottom:1rem;
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem;
+  font-weight:400;
+  color:var(--white);
+  letter-spacing:0.02em;
+}
+.section-title em{font-style:italic;color:var(--gold-light);}
+.view-toggle{
+  display:flex;gap:0.3rem;
+}
+.vt-btn{
+  background:none;border:1px solid var(--border-dim);
+  color:var(--muted);padding:0.3rem 0.6rem;cursor:pointer;
+  transition:all 0.2s;font-size:0.85rem;
+}
+.vt-btn.active,.vt-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* BOOK GRID */
+#bookGrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:1.5rem;
+  transition:all 0.3s;
+}
+#bookGrid.list-view{
+  grid-template-columns:1fr;
+  gap:0;
+}
+
+/* BOOK CARD */
+.book-card{
+  background:var(--card);
+  border:1px solid var(--border-dim);
+  position:relative;overflow:hidden;
+  cursor:pointer;
+  transition:transform 0.3s ease,border-color 0.3s,box-shadow 0.3s;
+  opacity:0;
+  animation:cardIn 0.5s ease forwards;
+}
+.book-card:hover{
+  transform:translateY(-6px);
+  border-color:var(--border);
+  box-shadow:0 20px 50px rgba(0,0,0,0.5),0 0 0 1px rgba(201,168,76,0.1);
+}
+.book-card::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-light));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.3s ease;
+}
+.book-card:hover::after{transform:scaleX(1);}
+
+/* BOOK COVER */
+.book-cover{
+  width:100%;padding-bottom:140%;
+  position:relative;overflow:hidden;
+}
+.cover-art{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:1.5rem 1rem;
+  text-align:center;
+}
+.cover-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;
+  font-weight:600;
+  line-height:1.25;
+  color:rgba(255,255,255,0.9);
+  margin-bottom:0.5rem;
+  position:relative;z-index:1;
+}
+.cover-author{
+  font-family:'EB Garamond',serif;
+  font-size:0.7rem;
+  font-style:italic;
+  color:rgba(255,255,255,0.55);
+  position:relative;z-index:1;
+}
+.cover-deco{
+  position:absolute;
+  font-family:'Cormorant Garamond',serif;
+  font-size:5rem;
+  font-weight:600;
+  font-style:italic;
+  color:rgba(255,255,255,0.05);
+  line-height:1;
+  pointer-events:none;
+}
+.cover-corner{
+  position:absolute;
+  width:30px;height:30px;
+  border-color:rgba(255,255,255,0.2);
+  border-style:solid;
+}
+.corner-tl{top:12px;left:12px;border-width:1px 0 0 1px;}
+.corner-br{bottom:12px;right:12px;border-width:0 1px 1px 0;}
+
+/* BOOK INFO */
+.book-info{padding:1rem 1.2rem 1.2rem;}
+.book-genre{
+  font-family:'Cinzel',serif;
+  font-size:0.58rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:0.4rem;
+}
+.book-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;
+  font-weight:600;
+  line-height:1.3;
+  color:var(--white);
+  margin-bottom:0.2rem;
+}
+.book-author{
+  font-family:'EB Garamond',serif;
+  font-size:0.82rem;
+  font-style:italic;
+  color:var(--muted);
+  margin-bottom:0.8rem;
+}
+.book-footer{
+  display:flex;align-items:center;justify-content:space-between;
+}
+.book-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.15rem;
+  font-weight:600;
+  color:var(--gold-light);
+}
+.book-rating{
+  font-size:0.65rem;
+  color:var(--gold);
+  letter-spacing:0.05em;
+}
+.book-pages{
+  font-family:'Cinzel',serif;
+  font-size:0.58rem;
+  letter-spacing:0.1em;
+  color:var(--muted);
+  margin-top:0.3rem;
+}
+
+/* LIST VIEW CARD */
+#bookGrid.list-view .book-card{
+  display:grid;
+  grid-template-columns:90px 1fr;
+  border-left:none;border-right:none;border-top:none;
+  border-bottom:1px solid var(--border-dim);
+  background:transparent;
+}
+#bookGrid.list-view .book-card:hover{
+  background:rgba(24,29,46,0.6);
+  transform:none;
+  border-color:var(--border-dim);
+  box-shadow:none;
+}
+#bookGrid.list-view .book-cover{padding-bottom:0;height:100px;}
+#bookGrid.list-view .book-info{
+  display:flex;align-items:center;gap:2rem;
+  padding:1rem 1.5rem;flex-wrap:wrap;
+}
+#bookGrid.list-view .book-title{font-size:1.1rem;margin-bottom:0.15rem;}
+#bookGrid.list-view .book-meta{flex:1;}
+#bookGrid.list-view .book-footer{flex-direction:row;gap:2rem;}
+#bookGrid.list-view .book-pages{margin-top:0;}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(5,7,15,0.85);
+  backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--navy);
+  border:1px solid var(--border);
+  max-width:680px;width:100%;
+  position:relative;
+  transform:translateY(30px) scale(0.97);
+  transition:transform 0.3s ease;
+  max-height:85vh;overflow-y:auto;
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1);}
+.modal-close{
+  position:absolute;top:1rem;right:1rem;
+  background:none;border:none;
+  color:var(--muted);font-size:1.3rem;cursor:pointer;
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  transition:color 0.2s;
+}
+.modal-close:hover{color:var(--gold);}
+.modal-inner{
+  display:grid;grid-template-columns:180px 1fr;
+  gap:0;
+}
+.modal-cover{
+  position:relative;
+  min-height:260px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem 1.5rem;text-align:center;
+}
+.modal-cover .cover-title{font-size:1.1rem;}
+.modal-body{padding:2rem 2rem 2rem 1.5rem;}
+.modal-genre{
+  font-family:'Cinzel',serif;
+  font-size:0.6rem;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:0.6rem;
+}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.7rem;font-weight:600;
+  color:var(--white);line-height:1.2;
+  margin-bottom:0.3rem;
+}
+.modal-author{
+  font-family:'EB Garamond',serif;
+  font-size:1rem;font-style:italic;
+  color:var(--muted);margin-bottom:1.2rem;
+}
+.modal-desc{
+  font-size:0.95rem;
+  line-height:1.8;
+  color:rgba(240,230,208,0.7);
+  margin-bottom:1.5rem;
+  font-style:italic;
+}
+.modal-meta{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:0.75rem 1.5rem;
+  margin-bottom:1.8rem;
+}
+.meta-item{}
+.meta-label{
+  font-family:'Cinzel',serif;
+  font-size:0.55rem;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--muted);
+}
+.meta-value{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;color:var(--cream);
+}
+.modal-footer{
+  display:flex;align-items:center;gap:1rem;
+}
+.modal-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem;font-weight:600;
+  color:var(--gold-light);
+}
+.add-btn{
+  flex:1;
+  background:var(--gold);
+  color:var(--night);
+  border:none;
+  padding:0.8rem 1.5rem;
+  font-family:'Cinzel',serif;
+  font-size:0.7rem;letter-spacing:0.18em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background 0.2s,transform 0.15s;
+  font-weight:600;
+}
+.add-btn:hover{background:var(--gold-light);transform:translateY(-1px);}
+.wishlist-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  padding:0.8rem;cursor:pointer;
+  transition:all 0.2s;font-size:1rem;
+}
+.wishlist-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* NO RESULTS */
+.no-results{
+  text-align:center;padding:5rem 2rem;
+  display:none;
+}
+.no-results.visible{display:block;}
+.no-results-icon{font-size:3.5rem;margin-bottom:1rem;opacity:0.3;}
+.no-results h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem;font-weight:300;
+  color:var(--muted);font-style:italic;
+}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border-dim);
+  padding:2rem 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{
+  font-family:'Cinzel',serif;
+  font-size:1rem;letter-spacing:0.25em;
+  color:var(--gold);
+}
+.footer-copy{
+  font-family:'EB Garamond',serif;
+  font-size:0.85rem;font-style:italic;
+  color:var(--muted);
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--night);}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.3);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(201,168,76,0.5);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  header{padding:0 1.5rem;}
+  .nav-tag{display:none;}
+  .hero{padding:4rem 1.5rem 3rem;}
+  .hero-stats{gap:1.5rem;}
+  .search-section{padding:1.5rem;}
+  main{padding:2rem 1.5rem 4rem;}
+  #bookGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;}
+  .modal-inner{grid-template-columns:1fr;}
+  .modal-cover{min-height:160px;}
+  footer{padding:1.5rem;}
+  #bookGrid.list-view .book-card{grid-template-columns:70px 1fr;}
+  #bookGrid.list-view .book-cover{height:80px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">Folio<span> Books</span></a>
+  <div class="header-right">
+    <span class="nav-tag">Est. Since 1842 · Curated Classics</span>
+    <button class="cart-btn">🛒 Cart (0)</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">The Finest Literary Collection</p>
+    <h1 class="hero-title">Every story<br><em>finds its reader</em></h1>
+    <p class="hero-sub">Discover timeless classics and modern masterpieces, carefully curated for the discerning reader.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">500+</div><div class="lbl">Books</div></div>
+      <div class="hero-stat"><div class="num">42</div><div class="lbl">Genres</div></div>
+      <div class="hero-stat"><div class="num">12k</div><div class="lbl">Readers</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-section">
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search by title, author, or genre…" autocomplete="off">
+    </div>
+    <div class="filter-pills">
+      <button class="pill active" data-filter="all">All</button>
+      <button class="pill" data-filter="Fiction">Fiction</button>
+      <button class="pill" data-filter="Classic">Classic</button>
+      <button class="pill" data-filter="Science">Science</button>
+      <button class="pill" data-filter="Philosophy">Philosophy</button>
+      <button class="pill" data-filter="Mystery">Mystery</button>
+    </div>
+    <div class="results-count"><span id="countNum">20</span> Books</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+  <div class="section-header">
+    <h2 class="section-title">Our <em>Collection</em></h2>
+    <div class="view-toggle">
+      <button class="vt-btn active" id="gridBtn" title="Grid view">⊞</button>
+      <button class="vt-btn" id="listBtn" title="List view">☰</button>
+    </div>
+  </div>
+  <div id="bookGrid"></div>
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">📚</div>
+    <h3>No books found for that search.</h3>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-inner" id="modalInner"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">FOLIO BOOKS</span>
+  <span class="footer-copy">"A reader lives a thousand lives before he dies." — George R.R. Martin</span>
+</footer>
+
+<script>
+const BOOKS = [
+  {id:1,title:"To Kill a Mockingbird",author:"Harper Lee",genre:"Classic",price:14.99,rating:"★★★★★",pages:281,year:1960,color:["#1a2332","#2d4a6e"],desc:"A gripping, heart-wrenching story of racial injustice and moral growth in the American South, seen through the eyes of young Scout Finch.",emoji:"⚖️"},
+  {id:2,title:"1984",author:"George Orwell",genre:"Fiction",price:12.99,rating:"★★★★★",pages:328,year:1949,color:["#1a1a2e","#4a0e0e"],desc:"A dystopian masterpiece exploring totalitarianism, surveillance, and the terrifying suppression of individuality and truth.",emoji:"👁️"},
+  {id:3,title:"The Great Gatsby",author:"F. Scott Fitzgerald",genre:"Classic",price:11.99,rating:"★★★★☆",pages:180,year:1925,color:["#1c2b1a","#2d5016"],desc:"A brilliant portrait of the Jazz Age, following the mysterious Jay Gatsby's obsession with the beautiful Daisy Buchanan.",emoji:"✨"},
+  {id:4,title:"Dune",author:"Frank Herbert",genre:"Science",price:16.99,rating:"★★★★★",pages:412,year:1965,color:["#2b1f0a","#5c3d0e"],desc:"An epic science-fiction saga set on the desert planet Arrakis, blending politics, religion, and ecology into an unforgettable adventure.",emoji:"🏜️"},
+  {id:5,title:"Pride and Prejudice",author:"Jane Austen",genre:"Classic",price:10.99,rating:"★★★★★",pages:432,year:1813,color:["#1f1a2e","#3d2b5c"],desc:"Austen's beloved romantic novel following the spirited Elizabeth Bennet as she navigates love, society, and the proud Mr. Darcy.",emoji:"🌹"},
+  {id:6,title:"The Alchemist",author:"Paulo Coelho",genre:"Fiction",price:13.99,rating:"★★★★☆",pages:197,year:1988,color:["#1a1a1a","#3d2b0e"],desc:"A mystical adventure following young shepherd Santiago on his journey to find a worldly treasure and discover his Personal Legend.",emoji:"⭐"},
+  {id:7,title:"Sapiens",author:"Yuval Noah Harari",genre:"Science",price:18.99,rating:"★★★★★",pages:443,year:2011,color:["#0e1a2b","#1a3d5c"],desc:"A sweeping narrative of humankind's history — from the Stone Age to the present — exploring how Homo sapiens came to dominate Earth.",emoji:"🌍"},
+  {id:8,title:"The Republic",author:"Plato",genre:"Philosophy",price:9.99,rating:"★★★★☆",pages:368,year:-380,color:["#1a1a0e","#3d3d1a"],desc:"One of the most influential works in Western philosophy, exploring justice, the ideal state, and the philosopher-king.",emoji:"🏛️"},
+  {id:9,title:"Sherlock Holmes",author:"Arthur Conan Doyle",genre:"Mystery",price:13.49,rating:"★★★★★",pages:307,year:1892,color:["#1a0e0e","#3d1a1a"],desc:"The complete adventures of the world's greatest detective and his loyal companion Dr. Watson, solving London's most baffling crimes.",emoji:"🔍"},
+  {id:10,title:"Brave New World",author:"Aldous Huxley",genre:"Fiction",price:12.49,rating:"★★★★☆",pages:311,year:1932,color:["#0a1a1a","#1a3d3d"],desc:"A chilling vision of a future society built on conditioning and pleasure, where individuality and freedom have been sacrificed.",emoji:"🧬"},
+  {id:11,title:"Crime and Punishment",author:"Fyodor Dostoevsky",genre:"Classic",price:14.49,rating:"★★★★★",pages:551,year:1866,color:["#1a0a1a","#3d1a3d"],desc:"A psychological masterpiece tracing the mental anguish of Raskolnikov after he commits a murder, wrestling with guilt and redemption.",emoji:"🗡️"},
+  {id:12,title:"A Brief History of Time",author:"Stephen Hawking",genre:"Science",price:15.99,rating:"★★★★★",pages:212,year:1988,color:["#060d1a","#0e1f3d"],desc:"Hawking's landmark exploration of the universe — black holes, the Big Bang, and the nature of space and time made accessible to all.",emoji:"🌌"},
+  {id:13,title:"Thus Spoke Zarathustra",author:"Friedrich Nietzsche",genre:"Philosophy",price:11.49,rating:"★★★★☆",pages:352,year:1883,color:["#1a1206","#3d2b0e"],desc:"Nietzsche's philosophical novel introducing the Übermensch, the will to power, and the eternal recurrence through prophetic prose.",emoji:"⚡"},
+  {id:14,title:"Gone Girl",author:"Gillian Flynn",genre:"Mystery",price:14.99,rating:"★★★★☆",pages:422,year:2012,color:["#1a0e0a","#4a1a0e"],desc:"A dark, twisted thriller about the disappearance of Amy Dunne on her fifth wedding anniversary, and the secrets her husband hides.",emoji:"🎭"},
+  {id:15,title:"The Hitchhiker's Guide",author:"Douglas Adams",genre:"Science",price:12.99,rating:"★★★★★",pages:193,year:1979,color:["#0a1a0a","#1a3d1a"],desc:"The comedic sci-fi classic following Arthur Dent's improbable adventures across the galaxy after Earth is demolished for a bypass.",emoji:"🚀"},
+  {id:16,title:"Meditations",author:"Marcus Aurelius",genre:"Philosophy",price:10.49,rating:"★★★★★",pages:254,year:180,color:["#1a1206","#3d2800"],desc:"Personal writings of Roman Emperor Marcus Aurelius, offering timeless Stoic wisdom on discipline, virtue, and the art of living.",emoji:"🏺"},
+  {id:17,title:"The Silence of the Lambs",author:"Thomas Harris",genre:"Mystery",price:13.99,rating:"★★★★★",pages:338,year:1988,color:["#0d0d0d","#1a0a0a"],desc:"FBI trainee Clarice Starling must enlist the help of the brilliant but cannibalistic Dr. Hannibal Lecter to catch a serial killer.",emoji:"🦋"},
+  {id:18,title:"One Hundred Years of Solitude",author:"Gabriel García Márquez",genre:"Classic",price:15.49,rating:"★★★★★",pages:417,year:1967,color:["#1a0e00","#3d2000"],desc:"A landmark of magical realism tracing seven generations of the Buendía family in the fictional town of Macondo.",emoji:"🌺"},
+  {id:19,title:"The Origin of Species",author:"Charles Darwin",genre:"Science",price:13.49,rating:"★★★★☆",pages:502,year:1859,color:["#0a1a0e","#1a3d20"],desc:"Darwin's revolutionary work presenting evidence for evolution by natural selection, forever changing humanity's understanding of life.",emoji:"🦎"},
+  {id:20,title:"The Name of the Rose",author:"Umberto Eco",genre:"Mystery",price:16.49,rating:"★★★★★",pages:502,year:1980,color:["#1a1000","#3d2800"],desc:"A medieval murder mystery set in an Italian monastery, weaving theology, semiotics, and philosophy into a brilliant detective thriller.",emoji:"🌹"},
+];
+
+let activeFilter = 'all';
+let cartCount = 0;
+
+function getContrastColor(hex){return '#fff';}
+
+function renderBooks(books){
+  const grid = document.getElementById('bookGrid');
+  const noRes = document.getElementById('noResults');
+  document.getElementById('countNum').textContent = books.length;
+  if(!books.length){grid.innerHTML='';noRes.classList.add('visible');return;}
+  noRes.classList.remove('visible');
+  grid.innerHTML = books.map((b,i)=>`
+    <div class="book-card" style="animation-delay:${i*0.04}s" onclick="openModal(${b.id})">
+      <div class="book-cover">
+        <div class="cover-art" style="background:linear-gradient(145deg,${b.color[0]},${b.color[1]})">
+          <div class="cover-deco">${b.emoji}</div>
+          <div class="cover-corner corner-tl"></div>
+          <div class="cover-corner corner-br"></div>
+          <div class="cover-title">${b.title}</div>
+          <div class="cover-author">${b.author}</div>
+        </div>
+      </div>
+      <div class="book-info">
+        <div class="book-genre">${b.genre}</div>
+        <div class="book-meta">
+          <div class="book-title">${b.title}</div>
+          <div class="book-author">by ${b.author}</div>
+        </div>
+        <div class="book-footer">
+          <div>
+            <div class="book-price">$${b.price}</div>
+            <div class="book-pages">${b.pages} pages</div>
+          </div>
+          <div class="book-rating">${b.rating}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterBooks(){
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  return BOOKS.filter(b=>{
+    const matchSearch = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.genre.toLowerCase().includes(q);
+    const matchFilter = activeFilter==='all' || b.genre===activeFilter;
+    return matchSearch && matchFilter;
+  });
+}
+
+function openModal(id){
+  const b = BOOKS.find(x=>x.id===id);
+  if(!b) return;
+  document.getElementById('modalInner').innerHTML=`
+    <div class="modal-cover" style="background:linear-gradient(160deg,${b.color[0]},${b.color[1]})">
+      <div class="cover-deco" style="font-size:4rem;opacity:0.15">${b.emoji}</div>
+      <div class="cover-corner corner-tl"></div>
+      <div class="cover-corner corner-br"></div>
+      <div class="cover-title" style="font-size:1.15rem;margin-bottom:0.5rem">${b.title}</div>
+      <div class="cover-author">${b.author}</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-genre">${b.genre}</div>
+      <div class="modal-title">${b.title}</div>
+      <div class="modal-author">by ${b.author}</div>
+      <p class="modal-desc">${b.desc}</p>
+      <div class="modal-meta">
+        <div class="meta-item"><div class="meta-label">Published</div><div class="meta-value">${b.year < 0 ? Math.abs(b.year)+' BC' : b.year}</div></div>
+        <div class="meta-item"><div class="meta-label">Pages</div><div class="meta-value">${b.pages}</div></div>
+        <div class="meta-item"><div class="meta-label">Rating</div><div class="meta-value">${b.rating}</div></div>
+        <div class="meta-item"><div class="meta-label">Genre</div><div class="meta-value">${b.genre}</div></div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-price">$${b.price}</div>
+        <button class="add-btn" onclick="addToCart('${b.title}')">Add to Cart</button>
+        <button class="wishlist-btn" title="Wishlist">♡</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function addToCart(title){
+  cartCount++;
+  document.querySelector('.cart-btn').textContent=`🛒 Cart (${cartCount})`;
+  const btn=document.querySelector('.add-btn');
+  btn.textContent='✓ Added!';
+  btn.style.background='#2d5016';
+  setTimeout(()=>{btn.textContent='Add to Cart';btn.style.background='';},1800);
+}
+
+document.getElementById('modalClose').addEventListener('click',()=>{
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+});
+document.getElementById('modalOverlay').addEventListener('click',function(e){
+  if(e.target===this){this.classList.remove('open');document.body.style.overflow='';}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}
+});
+
+document.getElementById('searchInput').addEventListener('input',()=>renderBooks(filterBooks()));
+
+document.querySelectorAll('.pill').forEach(p=>{
+  p.addEventListener('click',function(){
+    document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    activeFilter=this.dataset.filter;
+    renderBooks(filterBooks());
+  });
+});
+
+document.getElementById('gridBtn').addEventListener('click',function(){
+  document.getElementById('bookGrid').classList.remove('list-view');
+  this.classList.add('active');
+  document.getElementById('listBtn').classList.remove('active');
+});
+document.getElementById('listBtn').addEventListener('click',function(){
+  document.getElementById('bookGrid').classList.add('list-view');
+  this.classList.add('active');
+  document.getElementById('gridBtn').classList.remove('active');
+});
+
+// Init
+renderBooks(BOOKS);
+</script>
+</body>
+</html>
